@@ -21,6 +21,14 @@ Sur l'accueil, **Modifier** puis **+ Nouveau compartiment** : vous lui donnez le
 
 Les pédales ont le même dessin partout : accueil, Pratiquer et catalogue « + Ajouter une pédale ».
 
+## Photos (partitions, solos, notes)
+
+**Composer › Photos** (`#/composer/photos`) : on y garde des photos de partitions, de solos et de prises de notes. On y accède par l'onglet « 📷 Photos » du Carnet, par la pédale « Photos », ou par la fiche d'un morceau.
+- **Ajouter** : « Prendre une photo » ouvre l'appareil photo ; « Depuis la galerie » permet d'en choisir plusieurs d'un coup. Les images sont réduites à 2000 pixels de côté (une page reste lisible et pèse beaucoup moins lourd).
+- **Classer** : trois catégories (Partitions, Solos, Prises de notes), un nom, une note, et un **morceau** associé. La fiche du morceau affiche « Photos du morceau », et le prompteur un 📷.
+- **Regarder** : visionneuse plein écran, zoom (boutons ou double-tap), photo précédente ou suivante (flèches ou glissement), rotation ↺ ↻, partage ou enregistrement.
+- **Synchronisation** : la liste `photos` se synchronise élément par élément, et les images passent par Google Drive comme les enregistrements. Une image tournée est enregistrée sous un nouveau nom, pour que les autres appareils la reçoivent. La sauvegarde complète inclut les photos.
+
 ## Sans guitare
 
 **Pratiquer › Sans guitare** (`#/pratiquer/sans-guitare`) : une séance de 10 minutes quand on n'a pas de guitare sous la main. Elle est aussi proposée dans Pratiquer, sous la routine, et dans le Coach. Elle a trois parties :

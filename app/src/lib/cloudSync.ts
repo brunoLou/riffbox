@@ -33,6 +33,13 @@ export function referencedAudio(data: Record<string, unknown>): Set<string> {
       if (typeof x?.id === 'string' && (key === 'backing.mine' || x.hasAudio)) ids.add(x.id);
     }
   }
+  // The photo library's images (a turned image has its own name).
+  if (Array.isArray(data.photos)) {
+    for (const p of data.photos as { id?: string; img?: string }[]) {
+      const k = typeof p?.img === 'string' ? p.img : p?.id;
+      if (typeof k === 'string') ids.add(k);
+    }
+  }
   return ids;
 }
 

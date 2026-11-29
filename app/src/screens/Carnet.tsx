@@ -10,7 +10,7 @@ import { generateGrid, seeded, styleDef, type GenOptions } from '../lib/generate
 import { NewGridSheet } from '../components/NewGridSheet';
 import { listRecordings, recordingWav, wavName } from '../lib/dawExport';
 import { shareOrDownload } from '../lib/files';
-import { useStoredState } from '../lib/store';
+import { readStored, useStoredState } from '../lib/store';
 import { useGrids, useSetlists } from '../lib/hooks';
 import { Wave } from '../components/Wave';
 import { IdeaEditor } from './IdeaEditor';
@@ -57,6 +57,7 @@ const GROOVE_OF_STYLE: Record<string, GridGroove> = { Blues: 'shuffle', Rock: 'r
 
 export default function Carnet({ initialKind }: { initialKind?: IdeaKind }) {
   const nav = useNavigate();
+  const photoCount = readStored<unknown[]>('photos', []).length;
   const loc = useLocation();
   const [ideas, setIdeas] = useStoredState<Idea[]>('ideas', INITIAL_IDEAS);
   const [grids, setGrids] = useGrids();
@@ -278,6 +279,7 @@ export default function Carnet({ initialKind }: { initialKind?: IdeaKind }) {
           {KIND_FILTERS.map(k => (
             <button key={k.id} className={'chip kind-chip' + (kind === k.id ? ' on-cream' : '')} onClick={() => { setOverride(undefined); setKind(k.id); }}>{k.label}</button>
           ))}
+          <button className="chip kind-chip photos-chip" onClick={() => nav('/composer/photos')}>📷 Photos{photoCount ? ` · ${photoCount}` : ''}</button>
         </div>
 
         <div className="fsels">

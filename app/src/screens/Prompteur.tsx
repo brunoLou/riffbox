@@ -142,6 +142,10 @@ function Prompteur({ set, index, song }: { set: Setlist; index: number; song: So
           <span className="stage-tag">{song.bpm} BPM · {song.feel}</span>
           <span className="stage-tag">Capo {song.capo}</span>
           <Link to={`/scene/morceau/${song.id}`} className="stage-tag stage-edit" aria-label="Modifier le morceau">✎</Link>
+          {(() => {
+            const n = readStored<{ songId?: string }[]>('photos', []).filter(p => p.songId === song.id).length;
+            return n > 0 && <Link to={`/composer/photos?song=${song.id}`} className="stage-tag stage-edit" aria-label={`Photos du morceau (${n})`}>📷 {n}</Link>;
+          })()}
           {events.length > 0 && (
             <button className={'stage-tag stage-diag' + (showChords ? ' on' : '')} aria-pressed={showChords}
               onClick={() => setShowChords(!showChords)}>Schémas</button>

@@ -18,6 +18,7 @@ import { looksLikeChordPro, textToChordPro } from '../lib/chordSheet';
 import { useDropped } from '../lib/dropped';
 import { onlyUrl, searchUrl, takeShare } from '../lib/shared';
 import { libraryPdf, sharePdf } from '../lib/songbook';
+import { readStored } from '../lib/store';
 
 
 /** "Setlists | Morceaux" switch at the top of the Live tab. */
@@ -523,6 +524,11 @@ function MorceauEditor({ id }: { id: string }) {
             </div>
           </div>
         )}
+
+        {(() => {
+          const n = readStored<{ songId?: string }[]>('photos', []).filter(p => p.songId === id).length;
+          return <button className="btn-outline" onClick={() => nav(`/composer/photos?song=${id}`)}>📷 {n ? `Photos du morceau (${n})` : 'Ajouter une photo (partition, solo…)'} ›</button>;
+        })()}
 
         <button className="btn-outline" onClick={() => {
           const s = songById(id) ?? song;

@@ -41,6 +41,7 @@ import Rythme from './screens/Rythme';
 import RythmeSaisie from './screens/RythmeSaisie';
 import Theorie from './screens/Theorie';
 import SansGuitare from './screens/SansGuitare';
+import Photos from './screens/Photos';
 import { SetsPage, SongsPage } from './screens/LiveSplit';
 
 // Start-up steps: none of them may keep the app from opening (each failure is only logged).
@@ -72,6 +73,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/idee" element={<Navigate to="/composer" replace state={{ record: true }} />} />
           <Route path="/composer" element={<Carnet />} />
           <Route path="/composer/grilles" element={<Carnet initialKind="grille" />} />
+          <Route path="/composer/photos" element={<Photos />} />
           <Route path="/composer/grille" element={<Grille />} />
           <Route path="/composer/grille/:gridId" element={<Grille />} />
           <Route path="/pratiquer" element={<Pratiquer />} />
