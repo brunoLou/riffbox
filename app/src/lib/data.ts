@@ -4,7 +4,7 @@ import type { Chord } from './music';
 export const SETTINGS = {
   showStreak: { key: 'settings.showStreak', def: true },
   /** Prompteur lyric size in px (design range 20–40). */
-  stageFontSize: { key: 'settings.stageFontSize', def: 26, min: 20, max: 40 },
+  stageFontSize: { key: 'settings.stageFontSize', def: 20, min: 14, max: 40 },
 };
 
 

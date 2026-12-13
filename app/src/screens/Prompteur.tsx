@@ -52,7 +52,7 @@ function Prompteur({ set, index, song }: { set: Setlist; index: number; song: So
   }, []);
 
   const lines = useMemo(() => (song.chordpro ? parseChordPro(song.chordpro, trans) : []), [song, trans]);
-  const fs = readStored(SETTINGS.stageFontSize.key, SETTINGS.stageFontSize.def);
+  const [fs, setFs] = useStoredState(SETTINGS.stageFontSize.key, SETTINGS.stageFontSize.def);
   const gf = useGuitarFollow(lines, scrollRef, follow);
   const [showChords, setShowChords] = useStoredState('stage.diagrams', false);
   // On stage the lyrics come first: the keyboard only when asked for.
@@ -218,6 +218,11 @@ function Prompteur({ set, index, song }: { set: Setlist; index: number; song: So
               <button onClick={() => setSpeed(Math.max(0, speed - 1))} aria-label="Ralentir le défilement">−</button>
               <div><span>Défil.</span><span className="mono">{SPEEDS[speed]}×</span></div>
               <button onClick={() => setSpeed(Math.min(SPEEDS.length - 1, speed + 1))} aria-label="Accélérer le défilement">+</button>
+            </div>
+            <div className="stepper">
+              <button onClick={() => setFs(Math.max(SETTINGS.stageFontSize.min, fs - 2))} disabled={fs <= SETTINGS.stageFontSize.min} aria-label="Texte plus petit">A−</button>
+              <div><span>Taille</span><span className="mono">{fs}</span></div>
+              <button onClick={() => setFs(Math.min(SETTINGS.stageFontSize.max, fs + 2))} disabled={fs >= SETTINGS.stageFontSize.max} aria-label="Texte plus grand">A+</button>
             </div>
           </div>
           <div className="panel-row">

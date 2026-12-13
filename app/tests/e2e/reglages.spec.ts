@@ -10,7 +10,7 @@ test('display settings: streak card and stage lyric size', async ({ page }) => {
   await page.goto('#/');
   await expect(page.locator('.streak')).toHaveCount(0);
   await page.goto('#/scene/bar-du-port/play/2');
-  await expect(page.locator('.lyric-text').first()).toHaveCSS('font-size', '32px');
+  await expect(page.locator('.lyric-text').first()).toHaveCSS('font-size', '26px');
 });
 
 test('themes: light, dark, automatic; the stage stays dark', async ({ page }) => {

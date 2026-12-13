@@ -132,7 +132,7 @@ export default function Reglages() {
               </div>
             </div>
             <div className="lyric-preview">
-              <span className="lyric-chord" style={{ fontSize: Math.round(fontSize * 0.82) }}>A7</span>
+              <span className="lyric-chord" style={{ fontSize: Math.round(fontSize * 0.9) }}>A7</span>
               <span className="lyric-text" style={{ fontSize }}>Minuit shuffle</span>
             </div>
           </div>
