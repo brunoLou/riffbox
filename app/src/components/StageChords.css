@@ -37,10 +37,10 @@
 }
 
 /* One slim line: the name, then its diagram, for the chord now › the next one. */
-.stage-chords { gap: 12px; padding: 4px 18px; }
+.stage-chords { gap: 16px; padding: 6px 18px; }
 .stage-chords .sc-chord { display: flex; align-items: center; gap: 6px; }
-.stage-chords .sc-name { font-size: 22px; align-self: center; }
-.stage-chords .sc-chord.next .sc-name { font-size: 17px; color: var(--muted-3); }
-.stage-chords .sc-diagram .chord-svg { width: 56px; }
-.stage-chords .sc-chord.next .sc-diagram .chord-svg { width: 46px; }
-.stage-chords .sc-arrow { font-size: 18px; }
+.stage-chords .sc-name { font-size: 32px; align-self: center; }
+.stage-chords .sc-chord.next .sc-name { font-size: 24px; color: var(--muted-3); }
+.stage-chords .sc-diagram .chord-svg { width: 88px; }
+.stage-chords .sc-chord.next .sc-diagram .chord-svg { width: 68px; }
+.stage-chords .sc-arrow { font-size: 24px; }
