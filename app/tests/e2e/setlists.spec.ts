@@ -25,8 +25,8 @@ test('reorders, removes and adds titles', async ({ page }) => {
 test('plays the set: the pedal turns pages, then moves to the next song', async ({ page }) => {
   await page.goto('#/scene/bar-du-port');
   await page.locator('.song-row', { hasText: 'Minuit Shuffle' }).click();
-  await expect(page.locator('.stage-pos')).toHaveText('Bar du Port · 3/9');
-  await expect(page.locator('.stage-back')).toHaveText('✕ Quitter');
+  await expect(page.locator('.stage-pos')).toHaveText('3/9');
+  await expect(page.locator('.stage-back')).toHaveAccessibleName('Quitter le live, retour à Bar du Port');
   await expect(page.locator('.stage-title')).toHaveText('MINUIT SHUFFLE');
   // As many pages as the lyrics take (the layout decides), then the next song.
   for (let i = 0; i < 12 && (await page.locator('.stage-title').textContent()) === 'MINUIT SHUFFLE'; i++) {
@@ -40,6 +40,9 @@ test('plays the set: the pedal turns pages, then moves to the next song', async 
 
 test('transposes on stage and scrolls on its own', async ({ page }) => {
   await page.goto('#/scene/bar-du-port/play/2');
+  // Transposition and speed sit behind « ••• », the reading window keeps the lyrics.
+  await expect(page.getByLabel('Transposer vers le haut')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Réglages du live' }).click();
   await page.getByLabel('Transposer vers le haut').click();
   await page.getByLabel('Transposer vers le haut').click();
   await expect(page.locator('.stage-tag.key')).toHaveText(/Si/);

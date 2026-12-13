@@ -7,7 +7,7 @@ test('the pedal light reacts to pedal keys only, and stays detected from song to
   await expect(pedal).not.toHaveClass(/seen/);
 
   // On-screen buttons and other keys are not the pedal.
-  await button(page, 'Suivant ›').click();
+  await button(page, 'Suiv. ›').click();
   await page.keyboard.press('a');
   await expect(pedal).toHaveText('Pédalier : appuyez');
 

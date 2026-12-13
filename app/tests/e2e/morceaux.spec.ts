@@ -26,6 +26,7 @@ test('lyrics are typed with chords inserted from the bar, previewed and shown on
   await button(page, 'OK').click();
   await page.goto('#/scene/bar-du-port/play/5');
   await expect(page.locator('.lyric-text').first()).toHaveText('Le fleuve dort sous ');
+  await page.getByRole('button', { name: 'Réglages du live' }).click();
   await page.locator('.stage-edit').click();
   await expect(page).toHaveURL(/#\/scene\/morceau\/s6$/);
 });

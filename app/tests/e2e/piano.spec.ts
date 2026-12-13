@@ -59,6 +59,7 @@ test('grid and stage: the chord being played on the piano, which can be hidden',
   // On stage the lyrics come first: hidden until « Piano » is touched.
   await page.goto('#/scene/bar-du-port/play/0');
   await expect(page.locator('.sc-piano')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Réglages du live' }).click();
   await page.getByRole('button', { name: 'Piano', exact: true }).click();
   await expect(page.locator('.sc-piano .piano-keys')).toHaveAttribute('aria-label', /^E au piano/);
 });
