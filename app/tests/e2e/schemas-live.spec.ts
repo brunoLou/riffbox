@@ -16,8 +16,7 @@ test('prompter: the strip names the chord now and the next one, follows the read
   await page.getByRole('button', { name: 'Réglages du live' }).click();
   await expect(strip(page)).toHaveAttribute('aria-label', 'Accord : G, ensuite D');
   await expect(strip(page).locator('.sc-chord.now .sc-name')).toHaveText('G');
-  // Names only, no diagram: the lyrics keep the room.
-  await expect(strip(page).locator('.chord-svg')).toHaveCount(0);
+  await expect(strip(page).locator('.sc-chord.now .chord-svg')).toBeVisible();
   await expect(strip(page).locator('.sc-chord.next .sc-name')).toHaveText('D');
 
   // Scrolled to the end: the chords of the last lines.
@@ -37,7 +36,7 @@ test('prompter: the strip names the chord now and the next one, follows the read
   await expect(strip(page)).toHaveCount(0);
 });
 
-test('prompter: written chords like C#m, Bbmaj7 or D/F# are named in the strip', async ({ page }) => {
+test('prompter: written chords like C#m, Bbmaj7 or D/F# get their diagram', async ({ page }) => {
   await page.goto('#/scene/morceau/s3');
   await page.locator('.chordpro').fill('[C#m]Un [Bbmaj7]deux');
   await page.goto('#/scene/repet-jeudi/play/0');
@@ -45,4 +44,5 @@ test('prompter: written chords like C#m, Bbmaj7 or D/F# are named in the strip',
   await page.getByRole('button', { name: 'Accords', exact: true }).click();
   await expect(strip(page).locator('.sc-chord.now .sc-name')).toHaveText('C#m');
   await expect(strip(page).locator('.sc-chord.next .sc-name')).toHaveText('Bbmaj7');
+  await expect(strip(page).locator('.chord-svg')).toHaveCount(2);
 });
