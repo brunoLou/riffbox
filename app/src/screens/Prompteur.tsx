@@ -16,6 +16,24 @@ import { useMarkUsed } from '../lib/usage';
 /** Auto-scroll rate at 1×, in px per ms (0.8 px every 30 ms in the prototype). */
 const BASE_RATE = 0.8 / 30;
 
+/** A phone turned sideways: the lyrics take the screen, the controls show on a tap (styles.css). */
+const LANDSCAPE = '(orientation: landscape) and (max-height: 500px)';
+/** How long the controls stay up in landscape after the last touch. */
+const UI_MS = 4000;
+
+function useLandscape() {
+  const [on, setOn] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(LANDSCAPE).matches);
+  useEffect(() => {
+    if (typeof matchMedia === 'undefined') return;
+    const m = matchMedia(LANDSCAPE);
+    const f = () => setOn(m.matches);
+    f();
+    m.addEventListener?.('change', f);
+    return () => m.removeEventListener?.('change', f);
+  }, []);
+  return on;
+}
+
 /** Route wrapper: /scene/:setId/play/:index. Remounts per song so per-song state resets. */
 export default function PrompteurRoute() {
   const { setId, index } = useParams();
@@ -37,6 +55,22 @@ function Prompteur({ set, index, song }: { set: Setlist; index: number; song: So
   const [follow, setFollow] = useStoredState('stage.follow', false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const pos = useRef(0);
+
+  // Landscape: the controls hide after a few seconds; a tap on the lyrics brings them back.
+  const landscape = useLandscape();
+  const [ui, setUi] = useState(true);
+  const uiTimer = useRef<number>();
+  const showUi = useCallback(() => {
+    setUi(true);
+    window.clearTimeout(uiTimer.current);
+    uiTimer.current = window.setTimeout(() => setUi(false), UI_MS);
+  }, []);
+  const hideUi = useCallback(() => { window.clearTimeout(uiTimer.current); setUi(false); }, []);
+  useEffect(() => {
+    if (landscape) showUi(); else { window.clearTimeout(uiTimer.current); setUi(true); }
+    return () => window.clearTimeout(uiTimer.current);
+  }, [landscape, showUi]);
+  const tucked = landscape && !ui;
 
   const lines = useMemo(() => (song.chordpro ? parseChordPro(song.chordpro, trans) : []), [song, trans]);
   const fs = readStored(SETTINGS.stageFontSize.key, SETTINGS.stageFontSize.def);
@@ -164,7 +198,8 @@ function Prompteur({ set, index, song }: { set: Setlist; index: number; song: So
         </div>
       </div>
 
-      <div className="lyrics" ref={scrollRef} onScroll={() => { measure(); gf.onScroll(); }} style={{ '--fs': `${fs}px` } as CSSProperties} tabIndex={0} role="region" aria-label="Paroles">
+      <div className="lyrics" ref={scrollRef} onScroll={() => { measure(); gf.onScroll(); }}
+        onClick={landscape ? (e => { if (!(e.target as HTMLElement).closest('a, button')) { if (ui) hideUi(); else showUi(); } }) : undefined} style={{ '--fs': `${fs}px` } as CSSProperties} tabIndex={0} role="region" aria-label="Paroles">
         {lines.length ? lines.map((l, i) =>
           l.kind === 'section' ? (
             <div key={i} className="lyric-section">{l.label}</div>
@@ -194,7 +229,11 @@ function Prompteur({ set, index, song }: { set: Setlist; index: number; song: So
 
       <StageChords now={nowChord} next={nextChord} diagrams={showChords} piano={showPiano} />
 
-      <div className="stage-controls">
+      {tucked && (
+        <button className="stage-more" onClick={showUi} aria-label="Afficher les commandes">•••</button>
+      )}
+      <div className={'stage-controls' + (tucked ? ' tucked' : '')}
+        onPointerDown={landscape ? showUi : undefined} onKeyDown={landscape ? showUi : undefined}>
         <div className="stepper-row">
           <div className="stepper">
             <button onClick={() => setTrans(Math.max(-11, trans - 1))} aria-label="Transposer vers le bas">−</button>

@@ -21,7 +21,8 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        orientation: 'portrait',
+        // Any orientation: the stage turns to landscape with the phone (see « Live en paysage » in styles.css).
+        orientation: 'any',
         background_color: '#11100f',
         theme_color: '#1a1816',
         categories: ['music', 'utilities'],
