@@ -10,6 +10,7 @@ import { useWakeLock } from '../lib/wakeLock';
 import { useGuitarFollow } from './useGuitarFollow';
 import { followEvents } from '../lib/chordFollow';
 import { StageChords } from '../components/StageChords';
+import { LyricLine } from '../components/LyricLine';
 import './Prompteur.css';
 import { useMarkUsed } from '../lib/usage';
 
@@ -170,16 +171,9 @@ function Prompteur({ set, index, song }: { set: Setlist; index: number; song: So
           l.kind === 'section' ? (
             <div key={i} className="lyric-section">{l.label}</div>
           ) : (
-            <div key={i} data-line={i} className={'lyric-line' + (l.segs.every(g => !g.text.trim()) ? ' chords-only' : '')}>
-              {l.segs.map((g, j) => (
-                <div key={j} className={'lyric-seg'
-                  + (gf.current?.line === i && gf.current.seg === j ? ' now' : '')
-                  + (gf.next?.line === i && gf.next.seg === j ? ' next' : '')}>
-                  <span className="lyric-chord"><b>{g.chord.trimEnd()}</b>{g.chord.slice(g.chord.trimEnd().length)}</span>
-                  <span className="lyric-text">{g.text}</span>
-                </div>
-              ))}
-            </div>
+            <LyricLine key={i} line={i} segs={l.segs}
+              now={gf.current?.line === i ? gf.current.seg : undefined}
+              next={gf.next?.line === i ? gf.next.seg : undefined} />
           ),
         ) : (
           <div className="no-lyrics">

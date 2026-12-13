@@ -14,10 +14,11 @@
 .stage-tag { height: 30px; padding: 0 12px; border-radius: 15px; background: var(--surface-3); display: flex; align-items: center; font-size: 14px; font-weight: 600; }
 .stage-tag.key { color: var(--accent-text); font-weight: 700; gap: 5px; }
 
-.lyrics { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 18px 18px 40px; display: flex; flex-direction: column; gap: 12px; }
+.lyrics { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding: 18px 18px 40px; display: flex; flex-direction: column; gap: 12px; }
 .lyric-section { margin-top: 10px; font-family: var(--f-mono); font-size: 13px; font-weight: 700; letter-spacing: .16em; color: var(--muted); text-transform: uppercase; }
-.lyric-line { display: flex; flex-wrap: wrap; align-items: flex-end; }
-.lyric-seg { display: flex; flex-direction: column; }
+.lyric-line { display: flex; flex-wrap: wrap; align-items: flex-end; min-width: 0; }
+.lyric-word { display: inline-flex; align-items: flex-end; max-width: 100%; }
+.lyric-seg { display: flex; flex-direction: column; min-width: 0; }
 .lyric-chord { font-size: calc(var(--fs, 20px) * .9 * var(--stage-scale, 1)); font-family: var(--f-mono); font-weight: 700; color: var(--accent-text); line-height: 1.15; white-space: pre; }
 .lyric-text { font-size: calc(var(--fs, 20px) * var(--stage-scale, 1)); font-weight: 600; color: var(--cream); line-height: 1.2; white-space: pre; }
 
@@ -95,3 +96,4 @@
 .stage-panel .stepper-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .stage-panel .stepper button { width: 36px; height: 40px; font-size: 18px; }
 .stage-panel .stepper > div span.mono { font-size: 15px; }
+.lyric-chord:empty::before { content: '\200b'; } /* a word without chord keeps the chord row's height */

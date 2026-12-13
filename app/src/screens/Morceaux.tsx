@@ -14,6 +14,7 @@ import './Morceaux.css';
 import { LyricsHelp } from '../components/LyricsHelp';
 import { StressView } from '../components/StressView';
 import { useDialog } from '../lib/useDialog';
+import { LyricLine } from '../components/LyricLine';
 import { looksLikeChordPro, textToChordPro } from '../lib/chordSheet';
 import { useDropped } from '../lib/dropped';
 import { onlyUrl, searchUrl, takeShare } from '../lib/shared';
@@ -294,14 +295,7 @@ function SongPreview({ chordpro }: { chordpro: string }) {
   return (
     <div className="preview cp-preview">
       {lines.map((l, i) => l.kind === 'section' ? <div key={i} className="lyric-section">{l.label}</div> : (
-        <div key={i} className={'lyric-line' + (l.segs.every(g => !g.text.trim()) ? ' chords-only' : '')}>
-          {l.segs.map((g, j) => (
-            <div key={j} className="lyric-seg">
-              <span className="lyric-chord" style={{ fontSize: 13 }}>{g.chord}</span>
-              <span className="lyric-text" style={{ fontSize: 15 }}>{g.text}</span>
-            </div>
-          ))}
-        </div>
+        <LyricLine key={i} segs={l.segs} chordStyle={{ fontSize: 13 }} textStyle={{ fontSize: 15 }} />
       ))}
       {parseChordPro(chordpro, 0).length > 14 && <div className="cp-more">…</div>}
     </div>
@@ -501,14 +495,7 @@ function MorceauEditor({ id }: { id: string }) {
           <div className="preview">
             {lines.some(l => l.kind === 'line' && l.segs.length) ? lines.map((l, i) =>
               l.kind === 'section' ? <div key={i} className="lyric-section">{l.label}</div> : (
-                <div key={i} className={'lyric-line' + (l.segs.every(g => !g.text.trim()) ? ' chords-only' : '')}>
-                  {l.segs.map((g, j) => (
-                    <div key={j} className="lyric-seg">
-                      <span className="lyric-chord" style={{ fontSize: 18 }}>{g.chord}</span>
-                      <span className="lyric-text" style={{ fontSize: 22 }}>{g.text}</span>
-                    </div>
-                  ))}
-                </div>
+                <LyricLine key={i} segs={l.segs} chordStyle={{ fontSize: 18 }} textStyle={{ fontSize: 22 }} />
               )) : <p className="help">Rien à afficher pour l’instant.</p>}
           </div>
         )}

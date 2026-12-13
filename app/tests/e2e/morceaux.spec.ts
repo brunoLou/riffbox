@@ -25,7 +25,7 @@ test('lyrics are typed with chords inserted from the bar, previewed and shown on
   await expect(page.locator('.preview .lyric-line')).toHaveText(/C\s*Le fleuve dort sous F\s*la chaleur/);
   await button(page, 'OK').click();
   await page.goto('#/scene/bar-du-port/play/5');
-  await expect(page.locator('.lyric-text').first()).toHaveText('Le fleuve dort sous ');
+  await expect(page.locator('.lyrics .lyric-line').first()).toHaveText(/C\s*Le fleuve dort sous F\s*la chaleur/);
   await page.getByRole('button', { name: 'Réglages du live' }).click();
   await page.locator('.stage-edit').click();
   await expect(page).toHaveURL(/#\/scene\/morceau\/s6$/);
@@ -183,4 +183,22 @@ test('strong beats: stressed syllables shown, chords moved onto them one by one 
 
   await page.locator('.mini-seg button', { hasText: 'Écrire' }).click();
   await expect(page.locator('.chordpro')).toHaveValue('{c:Couplet}\n[C]Je chante sous la [G]pluie\n[F]Le moteur [C]tousse la radio\n[Am]Il pleure dans mon [G]cœur');
+});
+
+test('stage: a long line wraps between words, inside the screen, each chord above its syllable', async ({ page }) => {
+  await page.goto('#/scene/morceau/s3');
+  await page.locator('.chordpro').fill("[Em]Sous la pluie d'oc[B7]tobre je marche lentement vers la ri[G]vière endormie du village");
+  await page.goto('#/scene/repet-jeudi/play/0');
+  const lyrics = page.locator('.lyrics');
+  // No sideways scrolling: everything fits the width.
+  expect(await lyrics.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  // Several rows, and a chord inside a word stays on that word: « oc|tobre », « ri|vière ».
+  const rows = await page.locator('.lyric-word').evaluateAll(ws => new Set(ws.map(w => Math.round(w.getBoundingClientRect().top))).size);
+  expect(rows).toBeGreaterThan(1);
+  await expect(page.locator('.lyric-word', { hasText: 'B7' })).toHaveText(/oc\s*B7\s*tobre/);
+  await expect(page.locator('.lyric-word', { hasText: 'vière' })).toHaveText(/ri\s*G\s*vière/);
+  // The chord starts where its syllable starts.
+  const seg = page.locator('.lyric-seg', { hasText: 'vière' });
+  const [c, t] = await Promise.all([seg.locator('.lyric-chord').boundingBox(), seg.locator('.lyric-text').boundingBox()]);
+  expect(Math.abs(c!.x - t!.x)).toBeLessThan(1);
 });
