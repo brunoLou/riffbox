@@ -72,6 +72,16 @@ function Prompteur({ set, index, song }: { set: Setlist; index: number; song: So
   }, [landscape, showUi]);
   const tucked = landscape && !ui;
 
+  // An app installed while it was locked to portrait keeps that lock until the phone updates it:
+  // the live asks to turn freely, and gives the default back when it closes (ignored where refused).
+  useEffect(() => {
+    const o = (typeof screen !== 'undefined' ? screen.orientation : undefined) as
+      (ScreenOrientation & { lock?: (o: string) => Promise<void> }) | undefined;
+    let locked = false;
+    o?.lock?.('any').then(() => { locked = true; }, () => {});
+    return () => { if (locked) try { o?.unlock(); } catch { /* not supported */ } };
+  }, []);
+
   const lines = useMemo(() => (song.chordpro ? parseChordPro(song.chordpro, trans) : []), [song, trans]);
   const fs = readStored(SETTINGS.stageFontSize.key, SETTINGS.stageFontSize.def);
   const gf = useGuitarFollow(lines, scrollRef, follow);
