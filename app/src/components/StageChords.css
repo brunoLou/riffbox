@@ -22,3 +22,16 @@
 .stage-chords-wrap .stage-chords { border-top: 0; }
 .sc-piano { display: flex; flex-direction: column; gap: 4px; padding: 0 18px 8px; max-width: 760px; margin: 0 auto; width: 100%; box-sizing: border-box; }
 .sc-piano .sc-kicker b { color: var(--amber-hi); }
+
+/* A compact strip under the lyrics on a phone: the lyrics keep the room. */
+@media (max-width: 699px) {
+  .stage-chords { gap: 10px; padding: 4px 18px 2px; }
+  .sc-chord { column-gap: 8px; }
+  .sc-kicker { font-size: 9px; }
+  .sc-name { font-size: 18px; }
+  .sc-chord.next .sc-name { font-size: 15px; }
+  .sc-diagram .chord-svg { width: 58px; }
+  .sc-chord.next .sc-diagram .chord-svg { width: 48px; }
+  .sc-arrow { font-size: 18px; }
+  .sc-none { font-size: 18px; }
+}
