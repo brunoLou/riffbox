@@ -233,7 +233,7 @@ function Prompteur({ set, index, song }: { set: Setlist; index: number; song: So
             </button>
             {events.length > 0 && (
               <button className={'stage-tag stage-diag' + (showChords ? ' on' : '')} aria-pressed={showChords}
-                onClick={() => setShowChords(!showChords)}>Schémas</button>
+                onClick={() => setShowChords(!showChords)} title="Le bandeau avec l’accord en cours et le suivant">Accords</button>
             )}
             {events.length > 0 && (
               <button className={'stage-tag stage-diag' + (showPiano ? ' on' : '')} aria-pressed={showPiano}

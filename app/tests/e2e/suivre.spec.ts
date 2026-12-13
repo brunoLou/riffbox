@@ -15,7 +15,7 @@ test.use(fakeMic(strummedChords('minuit-changes', changes.map(notes))));
 test('« Suivre ma guitare »: the chord played lights up and the lyrics follow', async ({ page }) => {
   await page.goto('#/scene/bar-du-port/play/2');
   await page.getByRole('button', { name: 'Réglages du live' }).click();
-  await page.getByRole('button', { name: 'Schémas' }).click();
+  await page.getByRole('button', { name: 'Accords', exact: true }).click();
   const follow = button(page, 'Suivre ma guitare');
   await follow.click();
   await expect(follow).toHaveAttribute('aria-pressed', 'true');
@@ -28,7 +28,7 @@ test('« Suivre ma guitare »: the chord played lights up and the lyrics follow'
   await expect(page.locator('.lyric-seg.next')).toHaveCount(1);
   // Never ahead of the music: the lit chord is one the microphone is playing.
   expect(changes).toContain((await page.locator('.lyric-seg.now .lyric-chord').textContent())!.trim());
-  // The diagram strip shows the chord lit in the lyrics (read together, the music keeps going).
+  // The strip shows the chord lit in the lyrics (read together, the music keeps going).
   const both = await page.evaluate(() => [
     document.querySelector('.lyric-seg.now .lyric-chord b')?.textContent?.trim(),
     document.querySelector('.stage-chords .sc-chord.now .sc-name')?.textContent?.trim(),

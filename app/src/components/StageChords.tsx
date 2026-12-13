@@ -1,30 +1,13 @@
 import { voicings } from '../lib/chords';
 import { parseChordName } from '../lib/chordDetect';
 import { useStoredState } from '../lib/store';
-import { ChordDiagram } from './ChordDiagram';
 import { PianoChord } from './PianoChord';
 import { VOICING_PREF_KEY } from './GridChordSheet';
 import './StageChords.css';
 
-/** One chord written in a song (« A7 », « C#m », « D/F# »): its name and its diagram. */
-function Shape({ name, prefs, now }: { name: string; prefs: Record<string, number>; now?: boolean }) {
-  const s = parseChordName(name);
-  const list = s ? voicings(s.root, s.type) : [];
-  const v = list[Math.min(prefs[name] ?? 0, Math.max(0, list.length - 1))];
-  return (
-    <div className={'sc-chord' + (now ? ' now' : ' next')}>
-      <span className="sc-kicker">{now ? 'Maintenant' : 'Ensuite'}</span>
-      <span className="sc-name">{name}</span>
-      <div className="sc-diagram" key={name}>
-        {v && s ? <ChordDiagram v={v} root={s.root} type={s.type} labels="fingers" size="big" /> : <span className="sc-none">—</span>}
-      </div>
-    </div>
-  );
-}
-
 /**
- * Under the stage lyrics: the diagram of the chord to play now and of the next one, so the hand
- * is ready before the change.
+ * Under the stage lyrics: the name of the chord to play now and of the next one (no diagram:
+ * the lyrics keep the room), so the hand is ready before the change.
  */
 export function StageChords({ now, next, diagrams = true, piano = false }: { now?: string; next?: string; diagrams?: boolean; piano?: boolean }) {
   const [prefs] = useStoredState<Record<string, number>>(VOICING_PREF_KEY, {});
@@ -36,9 +19,9 @@ export function StageChords({ now, next, diagrams = true, piano = false }: { now
       {diagrams && (
         <div className="stage-chords" role="status" aria-live="polite"
           aria-label={`Accord : ${now}${next ? `, ensuite ${next}` : ''}`}>
-          <Shape name={now} prefs={prefs} now />
+          <span className="sc-chord now"><span className="sc-name">{now}</span></span>
           {next && <span className="sc-arrow" aria-hidden>›</span>}
-          {next && <Shape name={next} prefs={prefs} />}
+          {next && <span className="sc-chord next"><span className="sc-name">{next}</span></span>}
         </div>
       )}
       {piano && s && (

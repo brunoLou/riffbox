@@ -35,3 +35,10 @@
   .sc-arrow { font-size: 18px; }
   .sc-none { font-size: 18px; }
 }
+
+/* Names only: one slim line « A7 › D7 ». */
+.stage-chords { gap: 12px; padding: 6px 18px; }
+.stage-chords .sc-chord { display: flex; align-items: baseline; }
+.stage-chords .sc-name { font-size: 22px; }
+.stage-chords .sc-chord.next .sc-name { font-size: 18px; color: var(--muted-3); }
+.stage-chords .sc-arrow { font-size: 18px; }
