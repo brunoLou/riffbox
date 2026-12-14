@@ -105,6 +105,11 @@ describe('chords written on the line above, in the editor', () => {
       'Le mo[Em]teur tousse',
     ]);
   });
+  it('also reads a line of chords in brackets above the lyric', () => {
+    const src = '[Em]   [B7]             [G]\nPosté devant la fenêtre je guette';
+    expect(inlineChordLines(src)).toBe('[Em]Posté d[B7]evant la fenêtre [G]je guette');
+    expect(inlineChordLines('[Em] [B7]\n\n{c:Refrain}')).toBe('[Em] [B7]\n\n{c:Refrain}');
+  });
   it('keeps ChordPro lines, makes a lone chord line chords, and shows it in the lines', () => {
     expect(inlineChordLines('[A]Déjà [D]écrit')).toBe('[A]Déjà [D]écrit');
     expect(inlineChordLines('A  D  E\n\n{c:Refrain}')).toBe('[A] [D] [E]\n\n{c:Refrain}');

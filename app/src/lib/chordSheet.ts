@@ -293,13 +293,17 @@ export function textToChordPro(text: string, fallbackTitle?: string): string {
  * chords. Lines already in ChordPro are kept as they are.
  */
 export function inlineChordLines(src: string): string {
-  const raw = src.replace(/\r\n?/g, '\n').split('\n');
+  // « [Em]   [B7] » alone on its line is a chord line too: each chord at the column of its bracket.
+  const unbracket = (t: string) => /\[/.test(t) && !t.replace(/\[[^\]\n]*\]/g, '').trim()
+    ? t.replace(/\[([^\]\n]*)\]/g, (_, c: string) => c + '  ') : t;
+  const orig = src.replace(/\r\n?/g, '\n').split('\n');
+  const raw = orig.map(unbracket);
   const plain = (t: string | undefined) => t !== undefined && !!t.trim() && !t.includes('[') && !/^\s*\{/.test(t);
   const chordLine = (t: string | undefined) => plain(t) && isChordLine(textLines(t!)[0]);
   const out: string[] = [];
   for (let i = 0; i < raw.length; i++) {
     const t = raw[i];
-    if (!chordLine(t)) { out.push(t); continue; }
+    if (!chordLine(t)) { out.push(orig[i]); continue; }
     const next = raw[i + 1];
     if (plain(next) && !chordLine(next) && !sectionLabel(next!.trim())) {
       out.push(mergeChords(textLines(t)[0], textLines(next!)[0], 0.5));
