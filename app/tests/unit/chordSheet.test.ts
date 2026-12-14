@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chordToken, isChordLine, keyFromChords, looksLikeChordPro, mergeChords, sectionLabel, textLines, textToChordPro } from '../../src/lib/chordSheet';
+import { chordToken, inlineChordLines, isChordLine, keyFromChords, looksLikeChordPro, mergeChords, sectionLabel, songLines, textLines, textToChordPro } from '../../src/lib/chordSheet';
 import { importChordPro } from '../../src/lib/chordpro';
 import { pageLines, pdfToChordPro } from '../../src/lib/pdfSheet';
 
@@ -87,5 +87,28 @@ describe('PDF pages', () => {
     expect(songs.map(s => [s.title, s.chordpro])).toEqual([['Premier', '[C]Un'], ['Second', '[Am]Deux']]);
     const plain = pageLines([item('G', 50, 770), item('Bonjour', 50, 756)], 1);
     expect(importChordPro(pdfToChordPro(plain, 'mon fichier')).map(s => s.title)).toEqual(['mon fichier']);
+  });
+});
+
+describe('chords written on the line above, in the editor', () => {
+  it('places each chord on the syllable under it', () => {
+    const src = [
+      '{c:Couplet}',
+      'A                  D7',
+      'J’ai pris la route avant le jour',
+      '     Em',
+      'Le moteur tousse',
+    ].join('\n');
+    expect(inlineChordLines(src).split('\n')).toEqual([
+      '{c:Couplet}',
+      '[A]J’ai pris la route [D7]avant le jour',
+      'Le mo[Em]teur tousse',
+    ]);
+  });
+  it('keeps ChordPro lines, makes a lone chord line chords, and shows it in the lines', () => {
+    expect(inlineChordLines('[A]Déjà [D]écrit')).toBe('[A]Déjà [D]écrit');
+    expect(inlineChordLines('A  D  E\n\n{c:Refrain}')).toBe('[A] [D] [E]\n\n{c:Refrain}');
+    const [l] = songLines('G     C\nLa pluie tombe', 0);
+    expect(l.kind === 'line' && l.segs.map(g => [g.chord.trim(), g.text])).toEqual([['G', 'La plu'], ['C', 'ie tombe']]);
   });
 });

@@ -6,6 +6,7 @@
  */
 import { parseChordName } from './chordDetect';
 import { rankKeys } from './keyDetect';
+import { parseChordPro, type SongLine } from './music';
 
 export interface SheetLine {
   text: string;
@@ -282,3 +283,31 @@ export function textToChordPro(text: string, fallbackTitle?: string): string {
   const first = lines.findIndex(l => l.text.trim());
   return sheetToChordPro(lines, { tolerance: 0.5, fallbackTitle }, (l, i) => i === first && l.text.trim().length <= 80);
 }
+
+/* ---------- Chords written on the line above, in the editor ---------- */
+
+/**
+ * The song as written in the editor, where a line of chords may sit above its lyric (the chord over
+ * its syllable, columns of the monospace editor) instead of in brackets: each such pair becomes one
+ * ChordPro line, « [A]J'ai pris la route [D7]avant le jour », and a line of chords alone becomes
+ * chords. Lines already in ChordPro are kept as they are.
+ */
+export function inlineChordLines(src: string): string {
+  const raw = src.replace(/\r\n?/g, '\n').split('\n');
+  const plain = (t: string | undefined) => t !== undefined && !!t.trim() && !t.includes('[') && !/^\s*\{/.test(t);
+  const chordLine = (t: string | undefined) => plain(t) && isChordLine(textLines(t!)[0]);
+  const out: string[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const t = raw[i];
+    if (!chordLine(t)) { out.push(t); continue; }
+    const next = raw[i + 1];
+    if (plain(next) && !chordLine(next) && !sectionLabel(next!.trim())) {
+      out.push(mergeChords(textLines(t)[0], textLines(next!)[0], 0.5));
+      i++;
+    } else out.push(chordsOnly(textLines(t)[0]));
+  }
+  return out.join('\n');
+}
+
+/** The lines to show (preview, live) of a song as written in the editor, transposed by n. */
+export const songLines = (chordpro: string, n: number): SongLine[] => parseChordPro(inlineChordLines(chordpro), n);

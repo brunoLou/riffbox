@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Phone, StatusBar } from '../components/Chrome';
 import { SETTINGS, SPEEDS } from '../lib/data';
-import { parseChordPro } from '../lib/music';
+import { songLines } from '../lib/chordSheet';
 import { INITIAL_SETLISTS, songById, songKey, type Setlist, type Song } from '../lib/setlists';
 import { readStored, useStoredState } from '../lib/store';
 import { usePedal } from '../lib/pedal';
@@ -52,7 +52,7 @@ function Prompteur({ set, index, song }: { set: Setlist; index: number; song: So
     return () => { if (locked) try { o?.unlock(); } catch { /* not supported */ } };
   }, []);
 
-  const lines = useMemo(() => (song.chordpro ? parseChordPro(song.chordpro, trans) : []), [song, trans]);
+  const lines = useMemo(() => (song.chordpro ? songLines(song.chordpro, trans) : []), [song, trans]);
   const [fs, setFs] = useStoredState(SETTINGS.stageFontSize.key, SETTINGS.stageFontSize.def);
   const gf = useGuitarFollow(lines, scrollRef, follow);
   const [showChords, setShowChords] = useStoredState('stage.diagrams', false);

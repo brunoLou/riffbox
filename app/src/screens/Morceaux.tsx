@@ -4,7 +4,7 @@ import { BackButton, Phone, StatusBar, TabBar } from '../components/Chrome';
 import { CHORDPRO_EXT, chordProFileName, exportChordPro, exportSongbook, importChordPro, type ImportedSong } from '../lib/chordpro';
 import { dateStamp, shareOrDownload } from '../lib/files';
 import { gridChordPro } from '../lib/grids';
-import { KEY_FR, parseChordPro } from '../lib/music';
+import { KEY_FR } from '../lib/music';
 import {
   FEELS, allSongs, fmtDur, songById, hasLyrics, keyChords, materializeGridSong, songMeta, type Setlist, type Song,
 } from '../lib/setlists';
@@ -15,7 +15,7 @@ import { LyricsHelp } from '../components/LyricsHelp';
 import { StressView } from '../components/StressView';
 import { useDialog } from '../lib/useDialog';
 import { LyricLine } from '../components/LyricLine';
-import { looksLikeChordPro, textToChordPro } from '../lib/chordSheet';
+import { looksLikeChordPro, songLines, textToChordPro } from '../lib/chordSheet';
 import { useDropped } from '../lib/dropped';
 import { onlyUrl, searchUrl, takeShare } from '../lib/shared';
 import { libraryPdf, sharePdf } from '../lib/songbook';
@@ -291,13 +291,13 @@ export function MorceauxScreen() {
 
 /** The first lines of a song as the stage shows them: chords above their syllables. */
 function SongPreview({ chordpro }: { chordpro: string }) {
-  const lines = parseChordPro(chordpro, 0).slice(0, 14);
+  const lines = songLines(chordpro, 0).slice(0, 14);
   return (
     <div className="preview cp-preview">
       {lines.map((l, i) => l.kind === 'section' ? <div key={i} className="lyric-section">{l.label}</div> : (
         <LyricLine key={i} segs={l.segs} chordStyle={{ fontSize: 13 }} textStyle={{ fontSize: 15 }} />
       ))}
-      {parseChordPro(chordpro, 0).length > 14 && <div className="cp-more">…</div>}
+      {songLines(chordpro, 0).length > 14 && <div className="cp-more">…</div>}
     </div>
   );
 }
@@ -314,7 +314,7 @@ export function MorceauRoute() {
 
 const MELODY_NOTES = Array.from({ length: 49 }, (_, i) => 36 + i); // C2–C6
 
-const HELP = 'Écrivez chaque accord entre crochets juste avant la syllabe où il tombe : [A]J’ai pris la route [D7]avant le jour. Une ligne {c:Refrain} ouvre une section.';
+const HELP = 'Écrivez chaque accord entre crochets juste avant la syllabe où il tombe : [A]J’ai pris la route [D7]avant le jour. Vous pouvez aussi écrire les accords sur la ligne du dessus, chacun au-dessus de sa syllabe. Une ligne {c:Refrain} ouvre une section.';
 
 function MorceauEditor({ id }: { id: string }) {
   const nav = useNavigate();
@@ -335,7 +335,7 @@ function MorceauEditor({ id }: { id: string }) {
   const fresh = !!(loc.state as { fresh?: boolean } | null)?.fresh;
   const addTo = (loc.state as { addToSet?: string } | null)?.addToSet;
 
-  const lines = useMemo(() => parseChordPro(song?.chordpro ?? '', 0), [song?.chordpro]);
+  const lines = useMemo(() => songLines(song?.chordpro ?? '', 0), [song?.chordpro]);
   if (!song) return <Navigate to="/scene/morceaux" replace />;
 
   const grid = grids.find(g => g.songId === id);
