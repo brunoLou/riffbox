@@ -23,7 +23,7 @@ import { readStored } from '../lib/store';
 
 /** « Autres… » in the editor: every root, sharps and flats, then the chord types to insert. */
 const PICK_ROOTS = ['C', 'C♯', 'D♭', 'D', 'D♯', 'E♭', 'E', 'F', 'F♯', 'G♭', 'G', 'G♯', 'A♭', 'A', 'A♯', 'B♭', 'B'];
-const PICK_TYPES = ['', 'm', '7', 'm7', 'maj7', 'sus2', 'sus4', '6', 'm6', '9', 'add9', 'dim', 'aug', 'm7♭5'];
+const PICK_TYPES = ['', 'm', '7', 'm7', 'maj7', 'sus2', 'sus4', '7sus4', '6', 'm6', '9', 'add9', 'dim', 'dim7', 'aug', 'm7♭5', '5'];
 
 /** "Setlists | Morceaux" switch at the top of the Live tab. */
 export function SceneTabs({ active }: { active: 0 | 1 }) {
