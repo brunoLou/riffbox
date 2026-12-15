@@ -74,3 +74,29 @@ test('a position chosen in the chord library is the one shown on stage, and stay
   await expect(strip(page).locator('.sc-chord.now .sc-name')).toHaveText('G');
   expect(await shape()).not.toBe(first);
 });
+
+test('on stage, a tap on a chord of the strip chooses its shape, kept for the live and the library', async ({ page }) => {
+  await page.goto('#/scene/morceau/s3');
+  await page.locator('.chordpro').fill('[G]Une ligne [D]deux');
+  await page.goto('#/scene/repet-jeudi/play/0');
+  await page.getByRole('button', { name: 'Réglages du live' }).click();
+  await page.getByRole('button', { name: 'Accords', exact: true }).click();
+  await page.getByRole('button', { name: 'Réglages du live' }).click();
+  const first = await strip(page).locator('.sc-chord.now .sc-diagram').innerHTML();
+
+  await page.getByRole('button', { name: 'G : changer de forme' }).click();
+  const picker = page.getByRole('group', { name: 'Formes de G' });
+  await expect(picker.getByRole('button', { pressed: true })).toHaveCount(1);
+  await picker.getByRole('button', { name: /^Forme 3 sur/ }).click();
+  await expect(picker).toHaveCount(0);
+  expect(await strip(page).locator('.sc-chord.now .sc-diagram').innerHTML()).not.toBe(first);
+
+  // Kept: after a reload, and in Pratiquer › Accords (G major opens on its 3rd position).
+  await page.reload();
+  expect(await strip(page).locator('.sc-chord.now .sc-diagram').innerHTML()).not.toBe(first);
+  await page.goto('#/pratiquer/accords');
+  await page.getByRole('button', { name: 'Sol', exact: true }).click();
+  await page.getByRole('button', { name: 'Majeur', exact: true }).click();
+  await expect(page.locator('.shape-label')).toContainText('3/');
+  await expect(page.getByRole('status').filter({ hasText: 'Forme utilisée au live' })).toBeVisible();
+});
