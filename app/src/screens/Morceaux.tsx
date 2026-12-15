@@ -21,6 +21,9 @@ import { onlyUrl, searchUrl, takeShare } from '../lib/shared';
 import { libraryPdf, sharePdf } from '../lib/songbook';
 import { readStored } from '../lib/store';
 
+/** « Autres… » in the editor: every root, sharps and flats, then the chord types to insert. */
+const PICK_ROOTS = ['C', 'C♯', 'D♭', 'D', 'D♯', 'E♭', 'E', 'F', 'F♯', 'G♭', 'G', 'G♯', 'A♭', 'A', 'A♯', 'B♭', 'B'];
+const PICK_TYPES = ['', 'm', '7', 'm7', 'maj7', 'sus2', 'sus4', '6', 'm6', '9', 'add9', 'dim', 'aug', 'm7♭5'];
 
 /** "Setlists | Morceaux" switch at the top of the Live tab. */
 export function SceneTabs({ active }: { active: 0 | 1 }) {
@@ -324,6 +327,8 @@ function MorceauEditor({ id }: { id: string }) {
   const [grids, setGrids] = useGrids();
   const [tab, setTab] = useState<'edit' | 'preview' | 'rhymes' | 'beats'>('edit');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [picker, setPicker] = useState(false);
+  const [pickRoot, setPickRoot] = useState('C');
   const area = useRef<HTMLTextAreaElement>(null);
   // Caret to restore right after an insertion re-renders the textarea (before the next keystroke).
   const caret = useRef<number | null>(null);
@@ -475,7 +480,25 @@ function MorceauEditor({ id }: { id: string }) {
               {chords.map(c => (
                 <button key={c} className="ins" onMouseDown={e => e.preventDefault()} onClick={() => insert(`[${c}]`)}>{c}</button>
               ))}
+              <button className={'ins sec' + (picker ? ' on' : '')} aria-expanded={picker} aria-controls="chord-picker"
+                onMouseDown={e => e.preventDefault()} onClick={() => setPicker(!picker)}>Autres…</button>
             </div>
+            {picker && (
+              <div className="chord-picker" id="chord-picker" role="group" aria-label="Tous les accords">
+                <div className="hscroll pick-row" role="radiogroup" aria-label="Note">
+                  {PICK_ROOTS.map(r => (
+                    <button key={r} role="radio" aria-checked={r === pickRoot} className={'ins' + (r === pickRoot ? ' on' : '')}
+                      onMouseDown={e => e.preventDefault()} onClick={() => setPickRoot(r)}>{r}</button>
+                  ))}
+                </div>
+                <div className="hscroll pick-row" aria-label="Type d’accord">
+                  {PICK_TYPES.map(t => (
+                    <button key={t} className="ins" aria-label={`Insérer ${pickRoot}${t}`}
+                      onMouseDown={e => e.preventDefault()} onClick={() => insert(`[${pickRoot}${t}]`)}>{pickRoot}{t}</button>
+                  ))}
+                </div>
+              </div>
+            )}
             <textarea
               ref={area}
               className="chordpro"

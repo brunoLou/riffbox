@@ -60,3 +60,13 @@ describe('circle of fifths helpers', () => {
     expect(mod12(25)).toBe(1);
   });
 });
+
+describe('transposing chords written with ♭ and ♯', () => {
+  it('reads ♭ and ♯ like b and #, keeps flats as flats, and moves the bass note', () => {
+    expect(transposeChord('B♭', 2)).toBe('C');
+    expect(transposeChord('E♭m7', 1)).toBe('Em7');
+    expect(transposeChord('F♯m', 2)).toBe('G#m');
+    expect(transposeChord('D/F♯', 2)).toBe('E/G#');
+    expect(transposeChord('Bb/D', 1)).toBe('B/Eb');
+  });
+});

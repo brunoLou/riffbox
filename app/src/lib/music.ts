@@ -9,11 +9,13 @@ const FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 /** Transpose a chord symbol like "F#m7" by n semitones. */
 export function transposeChord(ch: string, n: number): string {
   if (!n) return ch;
-  const m = ch.match(/^([A-G])([#b]?)(.*)$/);
+  // « B♭ », « F♯m » and « D/F♯ » as well as « Bb », « F#m », « D/F# »; a bass note moves with the chord.
+  const m = ch.match(/^([A-G])([#b♯♭]?)([^/]*)(?:\/([A-G])([#b♯♭]?))?(.*)$/);
   if (!m) return ch;
-  const i = LETTER[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + n;
+  const flat = m[2] === 'b' || m[2] === '♭' || (!m[2] && (m[5] === 'b' || m[5] === '♭'));
+  const note = (l: string, a: string) => (flat ? FLAT : SHARP)[mod12(LETTER[l] + (a === '#' || a === '♯' ? 1 : a === 'b' || a === '♭' ? -1 : 0) + n)];
   // Keep the spelling style of the original chord (flats stay flats).
-  return (m[2] === 'b' ? FLAT : SHARP)[mod12(i)] + m[3];
+  return note(m[1], m[2]) + m[3] + (m[4] ? '/' + note(m[4], m[5]) : '') + m[6];
 }
 
 /* ---------- ChordPro ---------- */
