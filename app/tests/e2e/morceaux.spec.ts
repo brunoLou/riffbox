@@ -202,3 +202,19 @@ test('stage: a long line wraps between words, inside the screen, each chord abov
   const [c, t] = await Promise.all([seg.locator('.lyric-chord').boundingBox(), seg.locator('.lyric-text').boundingBox()]);
   expect(Math.abs(c!.x - t!.x)).toBeLessThan(1);
 });
+
+test('writing a song: « + Tous les accords » inserts any chord, sharps and flats included', async ({ page }) => {
+  await page.goto('#/scene/morceau/s3');
+  const text = page.locator('.chordpro');
+  await text.fill('');
+  await text.click();
+  await page.getByRole('button', { name: '+ Tous les accords' }).click();
+  await page.getByRole('radio', { name: 'B♭', exact: true }).click();
+  await page.getByRole('button', { name: 'Insérer B♭m7', exact: true }).click();
+  await text.pressSequentially('La pluie ');
+  await page.getByRole('radio', { name: 'F♯', exact: true }).click();
+  await page.getByRole('button', { name: 'Insérer F♯sus4', exact: true }).click();
+  await expect(text).toHaveValue('[B♭m7]La pluie [F♯sus4]');
+  await page.getByRole('button', { name: '✕ Fermer' }).click();
+  await expect(page.getByRole('group', { name: 'Tous les accords' })).toHaveCount(0);
+});

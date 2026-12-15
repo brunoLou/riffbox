@@ -64,7 +64,8 @@
 .cp-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.4; color: var(--muted-3); }
 .cp-hint b { color: var(--cream); }
 
-/* « Autres… » : every chord, sharps and flats included. */
+/* « + Tous les accords » : every chord, sharps and flats included. */
+.ins.all-chords { border: 1.5px solid var(--amber); color: var(--amber-hi); white-space: nowrap; }
 .ins.on { background: var(--amber); color: var(--ink); border-color: var(--amber); }
 .chord-picker { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding: 8px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
 .pick-row { gap: 6px; }

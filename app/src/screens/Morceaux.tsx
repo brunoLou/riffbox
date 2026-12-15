@@ -21,7 +21,7 @@ import { onlyUrl, searchUrl, takeShare } from '../lib/shared';
 import { libraryPdf, sharePdf } from '../lib/songbook';
 import { readStored } from '../lib/store';
 
-/** « Autres… » in the editor: every root, sharps and flats, then the chord types to insert. */
+/** « + Tous les accords » in the editor: every root, sharps and flats, then the chord types to insert. */
 const PICK_ROOTS = ['C', 'C♯', 'D♭', 'D', 'D♯', 'E♭', 'E', 'F', 'F♯', 'G♭', 'G', 'G♯', 'A♭', 'A', 'A♯', 'B♭', 'B'];
 const PICK_TYPES = ['', 'm', '7', 'm7', 'maj7', 'sus2', 'sus4', '7sus4', '6', 'm6', '9', 'add9', 'dim', 'dim7', 'aug', 'm7♭5', '5'];
 
@@ -480,8 +480,8 @@ function MorceauEditor({ id }: { id: string }) {
               {chords.map(c => (
                 <button key={c} className="ins" onMouseDown={e => e.preventDefault()} onClick={() => insert(`[${c}]`)}>{c}</button>
               ))}
-              <button className={'ins sec' + (picker ? ' on' : '')} aria-expanded={picker} aria-controls="chord-picker"
-                onMouseDown={e => e.preventDefault()} onClick={() => setPicker(!picker)}>Autres…</button>
+              <button className={'ins sec all-chords' + (picker ? ' on' : '')} aria-expanded={picker} aria-controls="chord-picker"
+                onMouseDown={e => e.preventDefault()} onClick={() => setPicker(!picker)}>{picker ? '✕ Fermer' : '+ Tous les accords'}</button>
             </div>
             {picker && (
               <div className="chord-picker" id="chord-picker" role="group" aria-label="Tous les accords">
