@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { BackButton, Phone, StatusBar, TabBar } from '../components/Chrome';
 import { ChordDiagram } from '../components/ChordDiagram';
 import { PianoChord } from '../components/PianoChord';
+import { VOICING_PREF_KEY, voicingKey } from '../components/GridChordSheet';
 import { PianoFinder } from '../components/PianoFinder';
 import { strum, type Playback } from '../lib/audio';
 import {
@@ -38,7 +39,10 @@ export default function Accords() {
   const [setPref, setSetPref] = useStoredState('chords.set', 0);
   // Opened from a grid chord: start on the position chosen there.
   const loc = useLocation();
-  const [idx, setIdx] = useState(() => (loc.state as { pos?: number } | null)?.pos ?? 0);
+  // The position saved for the live (and the grids) of this chord; the library opens on it.
+  const [prefs, setPrefs] = useStoredState<Record<string, number>>(VOICING_PREF_KEY, {});
+  const saved = prefs[voicingKey(root, typeId)] ?? 0;
+  const [idx, setIdx] = useState(() => (loc.state as { pos?: number } | null)?.pos ?? saved);
   const type = chordType(typeId);
   const canInvert = hasInversions(type);
   const sets = setsFor(type);
@@ -56,7 +60,7 @@ export default function Accords() {
   const first = useRef(true);
 
   const firstChord = useRef(true);
-  useEffect(() => { if (firstChord.current) { firstChord.current = false; return; } setIdx(0); }, [root, typeId, showInv, set]);
+  useEffect(() => { if (firstChord.current) { firstChord.current = false; return; } setIdx(showInv ? 0 : saved); }, [root, typeId, showInv, set]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => player.current?.stop(), []);
   // Keep the selected position in view on the neck.
   useEffect(() => {
@@ -153,6 +157,13 @@ export default function Accords() {
               <button className="nav-pos" onClick={() => setIdx((idx + 1) % list.length)} aria-label="Position suivante">›</button>
             </div>
             <span className="shape-label">{describe(v)} · {idx + 1}/{list.length}</span>
+            {!showInv && (
+              Math.min(idx, list.length - 1) === Math.min(saved, list.length - 1)
+                ? <span className="live-shape on" role="status">★ Forme utilisée au live</span>
+                : <button className="live-shape" onClick={() => setPrefs({ ...prefs, [voicingKey(root, typeId)]: Math.min(idx, list.length - 1) })}>
+                    Utiliser cette forme au live
+                  </button>
+            )}
           </div>
         )}
 
@@ -162,7 +173,7 @@ export default function Accords() {
             <button key={i} className={'thumb' + (i === idx ? ' on' : '')} onClick={() => setIdx(i)} aria-label={describe(x)}>
               <ChordDiagram v={x} root={root} type={type} size="small" />
               <span className="thumb-label">
-                {x.inv !== undefined ? <b>{slashName(root, type, x)}</b> : <b>{x.shape}</b>} {capPos(x) ? `c.${capPos(x)}` : 'ouv.'}
+                {x.inv !== undefined ? <b>{slashName(root, type, x)}</b> : <b>{x.shape}</b>} {capPos(x) ? `c.${capPos(x)}` : 'ouv.'}{!showInv && i === Math.min(saved, list.length - 1) && <span className="thumb-live" aria-label="(forme du live)"> ★</span>}
               </span>
             </button>
           ))}

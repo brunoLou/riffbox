@@ -3,14 +3,14 @@ import { parseChordName } from '../lib/chordDetect';
 import { useStoredState } from '../lib/store';
 import { ChordDiagram } from './ChordDiagram';
 import { PianoChord } from './PianoChord';
-import { VOICING_PREF_KEY } from './GridChordSheet';
+import { VOICING_PREF_KEY, savedVoicing } from './GridChordSheet';
 import './StageChords.css';
 
 /** One chord written in a song (« A7 », « C#m », « D/F# »): its name and its diagram. */
 function Shape({ name, prefs, now }: { name: string; prefs: Record<string, number>; now?: boolean }) {
   const s = parseChordName(name);
   const list = s ? voicings(s.root, s.type) : [];
-  const v = list[Math.min(prefs[name] ?? 0, Math.max(0, list.length - 1))];
+  const v = s ? list[Math.min(savedVoicing(prefs, s.root, s.type.id, name), Math.max(0, list.length - 1))] : undefined;
   return (
     <div className={'sc-chord' + (now ? ' now' : ' next')}>
       <span className="sc-name">{name}</span>
@@ -43,7 +43,7 @@ export function StageChords({ now, next, diagrams = true, piano = false }: { now
       {piano && s && (
         <div className="sc-piano">
           {!diagrams && <span className="sc-kicker" aria-live="polite">Maintenant · <b>{now}</b></span>}
-          <PianoChord root={s.root} type={s.type} voicing={list[Math.min(prefs[now] ?? 0, Math.max(0, list.length - 1))]} compact />
+          <PianoChord root={s.root} type={s.type} voicing={list[Math.min(savedVoicing(prefs, s.root, s.type.id, now), Math.max(0, list.length - 1))]} compact />
         </div>
       )}
     </div>

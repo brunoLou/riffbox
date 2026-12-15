@@ -46,3 +46,31 @@ test('prompter: written chords like C#m, Bbmaj7 or D/F# get their diagram', asyn
   await expect(strip(page).locator('.sc-chord.next .sc-name')).toHaveText('Bbmaj7');
   await expect(strip(page).locator('.chord-svg')).toHaveCount(2);
 });
+
+test('a position chosen in the chord library is the one shown on stage, and stays chosen', async ({ page }) => {
+  await page.goto('#/scene/morceau/s3');
+  await page.locator('.chordpro').fill('[G]Une ligne [D]deux');
+  await page.goto('#/scene/repet-jeudi/play/0');
+  await page.getByRole('button', { name: 'Réglages du live' }).click();
+  await page.getByRole('button', { name: 'Accords', exact: true }).click();
+  const shape = () => strip(page).locator('.sc-chord.now .sc-diagram').innerHTML();
+  const first = await shape();
+
+  // Pratiquer › Accords : G major, third position, « Utiliser cette forme au live ».
+  await page.goto('#/pratiquer/accords');
+  await page.getByRole('button', { name: 'Sol', exact: true }).click();
+  await page.getByRole('button', { name: 'Majeur', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Forme utilisée au live' })).toBeVisible();
+  await page.getByRole('button', { name: 'Position suivante' }).click();
+  await page.getByRole('button', { name: 'Position suivante' }).click();
+  await page.getByRole('button', { name: /Utiliser cette forme au live/ }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Forme utilisée au live' })).toBeVisible();
+  await expect(page.locator('.shape-label')).toContainText('3/');
+
+  // The library opens on it again, and the live shows it.
+  await page.reload();
+  await expect(page.locator('.shape-label')).toContainText('3/');
+  await page.goto('#/scene/repet-jeudi/play/0');
+  await expect(strip(page).locator('.sc-chord.now .sc-name')).toHaveText('G');
+  expect(await shape()).not.toBe(first);
+});

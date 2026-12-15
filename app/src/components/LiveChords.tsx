@@ -3,14 +3,14 @@ import { chordName, type Chord } from '../lib/music';
 import { useStoredState } from '../lib/store';
 import { ChordDiagram } from './ChordDiagram';
 import { PIANO_SHOW_KEY, PianoChord, PianoToggle } from './PianoChord';
-import { VOICING_PREF_KEY, chordOf } from './GridChordSheet';
+import { VOICING_PREF_KEY, chordOf, savedVoicing } from './GridChordSheet';
 import './LiveChords.css';
 
 /** A chord's diagram in the position chosen for it in its sheet (the first one otherwise). */
 function Diagram({ c, prefs, size }: { c: Chord; prefs: Record<string, number>; size: 'big' | 'small' }) {
   const { root, type } = chordOf(c);
   const list = voicings(root, type);
-  const v = list[Math.min(prefs[chordName(c)] ?? 0, list.length - 1)];
+  const v = list[Math.min(savedVoicing(prefs, root, type.id, chordName(c)), list.length - 1)];
   return v ? <ChordDiagram v={v} root={root} type={type} labels="fingers" size={size} /> : null;
 }
 
@@ -18,7 +18,7 @@ function Diagram({ c, prefs, size }: { c: Chord; prefs: Record<string, number>; 
 function NowPiano({ c, prefs }: { c: Chord; prefs: Record<string, number> }) {
   const { root, type } = chordOf(c);
   const list = voicings(root, type);
-  return <PianoChord root={root} type={type} voicing={list[Math.min(prefs[chordName(c)] ?? 0, list.length - 1)]} compact />;
+  return <PianoChord root={root} type={type} voicing={list[Math.min(savedVoicing(prefs, root, type.id, chordName(c)), list.length - 1)]} compact />;
 }
 
 /**

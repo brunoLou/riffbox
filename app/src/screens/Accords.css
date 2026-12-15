@@ -48,3 +48,8 @@
   .chords-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
   .chords-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 }
+
+/* The position used on stage (prompter strip, grids): saved per chord. */
+.live-shape { align-self: center; height: 40px; padding: 0 16px; border-radius: 20px; border: 1.5px solid var(--amber); background: transparent; color: var(--amber-hi); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; }
+.live-shape.on { border-color: transparent; background: rgba(233, 162, 59, .16); }
+.thumb-live { color: var(--amber); }

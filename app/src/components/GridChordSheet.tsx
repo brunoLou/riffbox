@@ -2,15 +2,22 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { strum, type Playback } from '../lib/audio';
 import { SHAPE_FR, capPos, chordType, voicingMidi, voicings } from '../lib/chords';
-import { KEY_FR, chordName, chordTypeId, degreeOf, type Chord } from '../lib/music';
+import { KEY_FR, chordName, chordTypeId, degreeOf, mod12, type Chord } from '../lib/music';
 import { romanOf } from '../lib/suggest';
 import { useStoredState, writeStored } from '../lib/store';
 import { ChordDiagram } from './ChordDiagram';
 import './GridChordSheet.css';
 import { useDialog } from '../lib/useDialog';
 
-/** Remembered position per chord name ("Bm" → 2), shared by every grid. */
+/**
+ * The position chosen for each chord, shared by the grids, the chord library and the live:
+ * by sound (« 10:m7 » for B♭m7, A♯m7…), and by name for choices made before (« Bm » → 2).
+ */
 export const VOICING_PREF_KEY = 'grid.voicings';
+export const voicingKey = (root: number, typeId: string) => `${mod12(root)}:${typeId}`;
+/** The position saved for a chord (0, the first, if none). */
+export const savedVoicing = (prefs: Record<string, number>, root: number, typeId: string, name?: string) =>
+  prefs[voicingKey(root, typeId)] ?? (name !== undefined ? prefs[name] : undefined) ?? 0;
 
 /** Root and type of a grid chord in the chord library's terms. */
 export const chordOf = (c: Chord) => ({ root: c.pc, type: chordType(chordTypeId(c)) });
@@ -35,13 +42,13 @@ export function GridChordSheet({ chords, index, gridKey, section, onIndex, onRem
   const name = chordName(c);
   const { root, type } = chordOf(c);
   const list = useMemo(() => voicings(root, type), [root, type]);
-  const vi = Math.min(prefs[name] ?? 0, list.length - 1);
+  const vi = Math.min(savedVoicing(prefs, root, type.id, name), list.length - 1);
   const v = list[vi];
   const deg = c.x ? '' : degreeOf(gridKey, c.pc, c.m);
 
   const listen = () => { player.current?.stop(); player.current = strum(voicingMidi(v)); };
   const pick = (i: number) => {
-    setPrefs({ ...prefs, [name]: i });
+    setPrefs({ ...prefs, [voicingKey(root, type.id)]: i });
     player.current?.stop();
     player.current = strum(voicingMidi(list[i]));
   };
