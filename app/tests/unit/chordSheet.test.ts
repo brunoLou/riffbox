@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chordToken, inlineChordLines, isChordLine, keyFromChords, looksLikeChordPro, mergeChords, sectionLabel, songLines, textLines, textToChordPro } from '../../src/lib/chordSheet';
+import { chordToken, inlineChordLines, isChordLine, keyFromChords, looksLikeChordPro, mergeChords, sectionLabel, songLines, textLines, englishChord, textToChordPro } from '../../src/lib/chordSheet';
 import { importChordPro } from '../../src/lib/chordpro';
 import { pageLines, pdfToChordPro } from '../../src/lib/pdfSheet';
 
@@ -115,5 +115,18 @@ describe('chords written on the line above, in the editor', () => {
     expect(inlineChordLines('A  D  E\n\n{c:Refrain}')).toBe('[A] [D] [E]\n\n{c:Refrain}');
     const [l] = songLines('G     C\nLa pluie tombe', 0);
     expect(l.kind === 'line' && l.segs.map(g => [g.chord.trim(), g.text])).toEqual([['G', 'La plu'], ['C', 'ie tombe']]);
+  });
+});
+
+describe('chords written in French in brackets', () => {
+  it('are read in English letters (diagram, transposition, guitar following)', () => {
+    expect(englishChord('Lam')).toBe('Am');
+    expect(englishChord('Do7')).toBe('C7');
+    expect(englishChord('Sib')).toBe('Bb');
+    expect(englishChord('Sol/Si')).toBe('G/B');
+    expect(englishChord('Fa#m7')).toBe('F#m7');
+    expect(englishChord('B♭m7')).toBe('B♭m7');
+    const [l] = songLines('[Lam]Il pleut [Do7]sur la ville', 2);
+    expect(l.kind === 'line' && l.segs.map(g => g.chord.trim())).toEqual(['Bm', 'D7']);
   });
 });

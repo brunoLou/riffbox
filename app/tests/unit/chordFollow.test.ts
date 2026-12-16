@@ -68,3 +68,25 @@ describe('following the player', () => {
     expect(f.current?.chord).toBe('D');
   });
 });
+
+describe('following with the scores of every chord', () => {
+  const ev = (...cs: string[]) => cs.map((chord, i) => ({ line: i, seg: 0, chord }));
+  it('lets the song decide between close chords (A heard as A7 by a hair)', () => {
+    const f = new ChordFollower(ev('A', 'D', 'A7', 'D'));
+    // A7 is written next: a close score for it is enough, even if A comes out a little better.
+    const s = [{ name: 'A', score: 0.81 }, { name: 'A7', score: 0.78 }, { name: 'D', score: 0.5 }];
+    f.hear('D', 0, [{ name: 'D', score: 0.9 }, { name: 'A', score: 0.5 }]);
+    f.hear('D', 400, [{ name: 'D', score: 0.9 }, { name: 'A', score: 0.5 }]);
+    expect(f.current?.chord).toBe('D');
+    f.hear(null, 500, s); f.hear(null, 900, s);
+    expect(f.pos).toBe(2);
+  });
+  it('stays on the current chord while it still sounds right, and ignores silence', () => {
+    const f = new ChordFollower(ev('Em', 'G', 'Em'));
+    const em = [{ name: 'G', score: 0.8 }, { name: 'Em', score: 0.77 }];
+    f.hear(null, 0, em); f.hear(null, 500, em);
+    expect(f.pos).toBe(0);
+    f.hear(null, 600, []); f.hear(null, 1200, []);
+    expect(f.pos).toBe(0);
+  });
+});

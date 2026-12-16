@@ -43,11 +43,20 @@ export function useGuitarFollow(lines: SongLine[], scrollRef: RefObject<HTMLDivE
     setCur(follower.current);
   }, [events, follower, scrollRef]);
 
-  /** Call from the lyrics' onScroll: a scroll the follower did not make is the player's. */
+  /**
+   * Call from the lyrics' onScroll: a scroll the follower did not make is the player's. As long
+   * as the line being played is still on screen, the position stays (a smooth scroll that ends
+   * late, or a small nudge of the finger, must not send it back to the top of the screen).
+   */
   const onScroll = useCallback(() => {
-    if (!enabled || performance.now() - programmatic.current < 900) return;
+    if (!enabled || performance.now() - programmatic.current < 1500) return;
+    const el = scrollRef.current, line = follower.current && lineEl(follower.current.line);
+    if (el && line) {
+      const top = line.offsetTop - el.offsetTop;
+      if (top + line.offsetHeight > el.scrollTop && top < el.scrollTop + el.clientHeight) return;
+    }
     resyncToView();
-  }, [enabled, resyncToView]);
+  }, [enabled, resyncToView, follower, scrollRef]);
 
   useEffect(() => {
     if (!enabled || !shapes.length) { setState('off'); setHeard(null); return; }
@@ -55,9 +64,9 @@ export function useGuitarFollow(lines: SongLine[], scrollRef: RefObject<HTMLDivE
     let alive = true;
     setState('starting');
     resyncToView();
-    listenForChords(shapes, (chord, ms) => {
+    listenForChords(shapes, (chord, ms, scores) => {
       setHeard(h => (h === chord ? h : chord));
-      if (follower.hear(chord, ms)) { setCur(follower.current); show(follower.current); }
+      if (follower.hear(chord, ms, scores)) { setCur(follower.current); show(follower.current); }
     }).then(l => { if (alive) { listener = l; setState('on'); } else l.stop(); })
       .catch(() => { if (alive) setState('denied'); });
     return () => { alive = false; listener?.stop(); };

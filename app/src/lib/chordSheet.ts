@@ -313,5 +313,18 @@ export function inlineChordLines(src: string): string {
   return out.join('\n');
 }
 
+/**
+ * A chord written in French in brackets (« [Lam] », « [Sol/Si] », « [Do7] ») in English letters,
+ * so that it transposes, gets its diagram on stage and can be heard by « Suivre ma guitare »
+ * (« Do7 » would otherwise read as D°7). Other names are returned as they are.
+ */
+export function englishChord(name: string): string {
+  const t = name.trim();
+  const m = t.match(FR);
+  if (!m) return name;
+  return FR_TO_EN[m[1]] + acc(m[2]) + m[3].replace(/^min|^-/, 'm') + (m[4] ? '/' + FR_TO_EN[m[4]] + acc(m[5]) : '');
+}
+
 /** The lines to show (preview, live) of a song as written in the editor, transposed by n. */
-export const songLines = (chordpro: string, n: number): SongLine[] => parseChordPro(inlineChordLines(chordpro), n);
+export const songLines = (chordpro: string, n: number): SongLine[] =>
+  parseChordPro(inlineChordLines(chordpro).replace(/\[([^\]\n]+)\]/g, (_, c: string) => `[${englishChord(c)}]`), n);
