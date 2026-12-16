@@ -100,3 +100,24 @@ test('on stage, a tap on a chord of the strip chooses its shape, kept for the li
   await expect(page.locator('.shape-label')).toContainText('3/');
   await expect(page.getByRole('status').filter({ hasText: 'Forme utilisée au live' })).toBeVisible();
 });
+
+test('several chords on one line: the strip goes through each of them as the line scrolls past', async ({ page }) => {
+  await page.goto('#/scene/morceau/s3');
+  const lines = Array.from({ length: 30 }, (_, i) => `[G]Un [C]deux [D]trois [Em]quatre ${i + 1}`).join('\n');
+  await page.locator('.chordpro').fill(lines);
+  await page.goto('#/scene/repet-jeudi/play/0');
+  await page.getByRole('button', { name: 'Réglages du live' }).click();
+  await page.getByRole('button', { name: 'Accords', exact: true }).click();
+  await page.getByRole('button', { name: 'Réglages du live' }).click();
+  const now = strip(page).locator('.sc-chord.now .sc-name');
+  await expect(now).toHaveText('G');
+
+  // Scroll a few pixels at a time past the first line: G, then C, D, Em in turn.
+  const h = await page.locator('[data-line="0"]').evaluate(el => el.getBoundingClientRect().height);
+  const seen = new Set<string>();
+  for (let y = 0; y <= 2 * h; y += 3) {
+    await page.locator('.lyrics').evaluate((el, top) => { el.scrollTop = top; el.dispatchEvent(new Event('scroll')); }, y);
+    seen.add((await now.textContent()) ?? '');
+  }
+  expect([...seen]).toEqual(['G', 'C', 'D', 'Em']);
+});

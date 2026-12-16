@@ -68,11 +68,24 @@ function Prompteur({ set, index, song }: { set: Setlist; index: number; song: So
     const el = scrollRef.current;
     if (!el) return;
     setEdges({ top: el.scrollTop <= 1, bottom: el.scrollTop + el.clientHeight >= el.scrollHeight - 2 });
-    const i = events.findIndex(e => {
-      const l = el.querySelector<HTMLElement>(`[data-line="${e.line}"]`);
-      return !!l && l.offsetTop - el.offsetTop + l.offsetHeight > el.scrollTop + 4;
-    });
-    setReadAt(i < 0 ? Math.max(0, events.length - 1) : i);
+    // The reading mark is the top of the lyrics. Each chord sits on a row (a long line wraps):
+    // the first row still under the mark is read, and as the row scrolls past the mark its
+    // chords follow one another, so several chords on one line each get their turn.
+    const mark = el.scrollTop + 4;
+    const box = el.getBoundingClientRect();
+    const row = (e: { line: number; seg: number }) => {
+      const g = el.querySelector<HTMLElement>(`[data-line="${e.line}"] [data-seg="${e.seg}"]`);
+      if (!g) return null;
+      const b = g.getBoundingClientRect();
+      return { top: b.top - box.top + el.scrollTop, h: b.height };
+    };
+    const first = events.findIndex(e => { const r = row(e); return !!r && r.top + r.h > mark; });
+    if (first < 0) { setReadAt(Math.max(0, events.length - 1)); return; }
+    const r0 = row(events[first])!;
+    let n = 0;
+    while (first + n < events.length && Math.abs((row(events[first + n])?.top ?? -1e9) - r0.top) < 4) n++;
+    const frac = Math.min(0.999, Math.max(0, (mark - r0.top) / Math.max(1, r0.h)));
+    setReadAt(first + Math.floor(frac * Math.max(1, n)));
   }, [events]);
   useLayoutEffect(measure, [measure, lines]);
 

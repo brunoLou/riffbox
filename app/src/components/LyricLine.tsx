@@ -42,7 +42,7 @@ export function LyricLine({ segs, line, now, next, chordStyle, textStyle }: {
       {lyricWords(segs).map((w, i) => (
         <span key={i} className="lyric-word">
           {w.map((p, j) => (
-            <span key={j} className={'lyric-seg'
+            <span key={j} data-seg={p.seg} className={'lyric-seg'
               + (p.chord && p.seg === now ? ' now' : '')
               + (p.chord && p.seg === next ? ' next' : '')}>
               <span className="lyric-chord" style={chordStyle}>
