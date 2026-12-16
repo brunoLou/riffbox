@@ -11,6 +11,8 @@ import { useGuitarFollow } from './useGuitarFollow';
 import { followEvents } from '../lib/chordFollow';
 import { StageChords } from '../components/StageChords';
 import { LyricLine } from '../components/LyricLine';
+import { ShapePicker } from '../components/StageChords';
+import { VOICING_PREF_KEY } from '../components/GridChordSheet';
 import './Prompteur.css';
 import { useMarkUsed } from '../lib/usage';
 
@@ -41,6 +43,9 @@ function Prompteur({ set, index, song }: { set: Setlist; index: number; song: So
 
   // The reading window keeps only the lyrics and the transport; the rest opens on demand.
   const [more, setMore] = useState(false);
+  // A chord tapped in the lyrics: its shapes, the one chosen is kept for the live.
+  const [shapeOf, setShapeOf] = useState<string | null>(null);
+  const [voicingPrefs, setVoicingPrefs] = useStoredState<Record<string, number>>(VOICING_PREF_KEY, {});
 
   // An app installed while it was locked to portrait keeps that lock until the phone updates it:
   // the live asks to turn freely, and gives the default back when it closes (ignored where refused).
@@ -184,7 +189,7 @@ function Prompteur({ set, index, song }: { set: Setlist; index: number; song: So
           l.kind === 'section' ? (
             <div key={i} className="lyric-section">{l.label}</div>
           ) : (
-            <LyricLine key={i} line={i} segs={l.segs}
+            <LyricLine key={i} line={i} segs={l.segs} onChord={c => { setShapeOf(c); setMore(false); }}
               now={gf.current?.line === i ? gf.current.seg : undefined}
               next={gf.next?.line === i ? gf.next.seg : undefined} />
           ),
@@ -199,6 +204,13 @@ function Prompteur({ set, index, song }: { set: Setlist; index: number; song: So
           <div className="up-next">À suivre · <b>{songById(set.songIds[index + 1])?.title}</b></div>
         )}
       </div>
+
+      {shapeOf && (
+        <div className="lyric-shapes">
+          <ShapePicker name={shapeOf} prefs={voicingPrefs} onClose={() => setShapeOf(null)}
+            onSave={(k, i) => setVoicingPrefs({ ...voicingPrefs, [k]: i })} />
+        </div>
+      )}
 
       <StageChords now={nowChord} next={nextChord} diagrams={showChords} piano={showPiano} />
 

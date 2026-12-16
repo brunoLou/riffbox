@@ -26,7 +26,7 @@ export function lyricWords(segs: Seg[]): Piece[][] {
   return words;
 }
 
-export function LyricLine({ segs, line, now, next, chordStyle, textStyle }: {
+export function LyricLine({ segs, line, now, next, chordStyle, textStyle, onChord }: {
   segs: Seg[];
   /** Line index, for the prompter (scrolling and guitar following). */
   line?: number;
@@ -35,6 +35,8 @@ export function LyricLine({ segs, line, now, next, chordStyle, textStyle }: {
   next?: number;
   chordStyle?: CSSProperties;
   textStyle?: CSSProperties;
+  /** The prompter: a tap on a chord (to choose its shape). */
+  onChord?: (chord: string) => void;
 }) {
   const chordsOnly = segs.every(g => !g.text.trim());
   return (
@@ -46,7 +48,9 @@ export function LyricLine({ segs, line, now, next, chordStyle, textStyle }: {
               + (p.chord && p.seg === now ? ' now' : '')
               + (p.chord && p.seg === next ? ' next' : '')}>
               <span className="lyric-chord" style={chordStyle}>
-                {p.chord ? <><b>{p.chord.trimEnd()}</b>{p.chord.slice(p.chord.trimEnd().length)}</> : null}
+                {p.chord ? <>{onChord && p.chord.trim()
+                  ? <button className="chord-tap" onClick={() => onChord(p.chord.trim())} aria-label={`${p.chord.trim()} : voir ses formes`}><b>{p.chord.trimEnd()}</b></button>
+                  : <b>{p.chord.trimEnd()}</b>}{p.chord.slice(p.chord.trimEnd().length)}</> : null}
               </span>
               <span className="lyric-text" style={textStyle}>{p.text}</span>
             </span>

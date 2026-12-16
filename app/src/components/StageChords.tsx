@@ -23,8 +23,8 @@ function Shape({ name, prefs, now, onPick }: { name: string; prefs: Record<strin
   );
 }
 
-/** Touched in the strip: the shapes of a chord, the one tapped is kept for the live (and the library). */
-function ShapePicker({ name, prefs, onSave, onClose }: {
+/** Touched in the strip or in the lyrics: the shapes of a chord, the one tapped is kept for the live (and the library). */
+export function ShapePicker({ name, prefs, onSave, onClose }: {
   name: string; prefs: Record<string, number>; onSave: (key: string, i: number) => void; onClose: () => void;
 }) {
   const s = parseChordName(name);

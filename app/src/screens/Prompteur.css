@@ -97,3 +97,10 @@
 .stage-panel .stepper button { width: 36px; height: 40px; font-size: 18px; }
 .stage-panel .stepper > div span.mono { font-size: 15px; }
 .lyric-chord:empty::before { content: '\200b'; } /* a word without chord keeps the chord row's height */
+
+/* A chord of the lyrics is a button: a tap shows its shapes (StageChords' picker, bigger here). */
+.chord-tap { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: 6px; }
+.chord-tap:hover b, .chord-tap:focus-visible b { text-decoration: underline; text-underline-offset: 3px; }
+.lyric-shapes { flex: none; }
+.lyric-shapes .sc-thumb .chord-svg { width: 84px; }
+.lyric-shapes .sc-picker { padding-top: 10px; }

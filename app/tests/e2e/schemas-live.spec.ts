@@ -121,3 +121,22 @@ test('several chords on one line: the strip goes through each of them as the lin
   }
   expect([...seen]).toEqual(['G', 'C', 'D', 'Em']);
 });
+
+test('on stage, a tap on a chord in the lyrics shows its shapes; the one chosen is kept for the strip', async ({ page }) => {
+  await page.goto('#/scene/morceau/s3');
+  await page.locator('.chordpro').fill('[G]Une ligne [D]deux');
+  await page.goto('#/scene/repet-jeudi/play/0');
+  await page.getByRole('button', { name: 'Réglages du live' }).click();
+  await page.getByRole('button', { name: 'Accords', exact: true }).click();
+  await page.getByRole('button', { name: 'Réglages du live' }).click();
+  const first = await strip(page).locator('.sc-chord.now .sc-diagram').innerHTML();
+
+  await page.locator('.lyrics').getByRole('button', { name: 'G : voir ses formes' }).click();
+  const picker = page.getByRole('group', { name: 'Formes de G' });
+  await expect(picker.getByRole('button', { pressed: true })).toHaveCount(1);
+  await picker.getByRole('button', { name: /^Forme 2 sur/ }).click();
+  await expect(picker).toHaveCount(0);
+  expect(await strip(page).locator('.sc-chord.now .sc-diagram').innerHTML()).not.toBe(first);
+  await page.reload();
+  expect(await strip(page).locator('.sc-chord.now .sc-diagram').innerHTML()).not.toBe(first);
+});
