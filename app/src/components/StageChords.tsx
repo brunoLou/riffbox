@@ -15,7 +15,10 @@ function Shape({ name, prefs, now, onPick }: { name: string; prefs: Record<strin
   return (
     <button className={'sc-chord' + (now ? ' now' : ' next')} onClick={onPick} disabled={list.length < 2}
       aria-label={`${name} : changer de forme`} title="Choisir la forme de cet accord">
-      <span className="sc-name">{name}</span>
+      <span className="sc-label">
+        <span className="sc-name">{name}</span>
+        {v && capPos(v) ? <span className="sc-pos">case {capPos(v)}</span> : null}
+      </span>
       <div className="sc-diagram" key={name}>
         {v && s ? <ChordDiagram v={v} root={s.root} type={s.type} labels="fingers" size="big" /> : <span className="sc-none">—</span>}
       </div>

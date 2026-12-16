@@ -56,3 +56,8 @@ button.sc-chord:disabled { cursor: default; }
 .sc-thumb { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 6px 4px; border-radius: 12px; background: var(--surface-2); border: 1.5px solid var(--line); color: var(--muted-3); font: 600 11px var(--f-mono); }
 .sc-thumb.on { border-color: var(--amber); color: var(--amber-hi); }
 .sc-thumb .chord-svg { width: 64px; }
+
+/* Up the neck: the fret, under the chord name (« G · case 3 »), besides the number on the diagram. */
+.sc-label { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; gap: 4px; }
+.sc-pos { font: 700 13px var(--f-mono); color: var(--amber-hi); white-space: nowrap; }
+.sc-chord.next .sc-pos { font-size: 11px; color: var(--muted-3); }

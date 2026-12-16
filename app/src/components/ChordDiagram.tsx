@@ -9,8 +9,9 @@ export function ChordDiagram({ v, root, type, labels, size = 'big' }: {
   v: Voicing; root: number; type: ChordType; labels?: 'notes' | 'intervals' | 'fingers'; size?: 'big' | 'small';
 }) {
   const big = size === 'big';
-  const W = big ? 200 : 76, H = big ? 236 : 92;
-  const padX = big ? 30 : 10, top = big ? 34 : 14, bottom = big ? 14 : 6;
+  // Room on the left for the fret number of a shape up the neck (« 3 » : barre at the 3rd fret).
+  const W = big ? 200 : 84, H = big ? 236 : 92;
+  const padX = big ? 34 : 18, top = big ? 34 : 14, bottom = big ? 14 : 6;
   const sx = (s: number) => padX + (s * (W - 2 * padX)) / 5;
   const fh = (H - top - bottom) / FRETS;
   const fy = (f: number) => top + (f - v.base + 0.5) * fh;
@@ -37,7 +38,7 @@ export function ChordDiagram({ v, root, type, labels, size = 'big' }: {
       ))}
       {/* strings */}
       {[0, 1, 2, 3, 4, 5].map(s => <line key={s} x1={sx(s)} x2={sx(s)} y1={top} y2={H - bottom} className="cd-string" style={{ strokeWidth: big ? 1 + (5 - s) * 0.3 : 1 }} />)}
-      {big && v.base > 1 && <text x={padX - 10} y={top + fh * 0.5 + 4} className="cd-pos" textAnchor="end">{v.base}</text>}
+      {v.base > 1 && <text x={padX - (big ? 8 : 3)} y={top + fh * 0.5 + (big ? 7 : 4)} className={'cd-pos ' + size} textAnchor="end">{v.base}</text>}
       {/* open / muted markers */}
       {v.frets.map((f, s) => (f === null
         ? <text key={s} x={sx(s)} y={top - (big ? 10 : 4)} className={'cd-mute ' + size} textAnchor="middle">×</text>
