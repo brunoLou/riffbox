@@ -70,3 +70,7 @@
 .chord-picker { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding: 8px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); }
 .pick-row { gap: 6px; }
 .pick-row .ins { height: 40px; min-width: 44px; padding: 0 10px; }
+
+/* Every chord button in sight: the rows wrap instead of scrolling sideways (a mouse wheel or
+ * a short phone could not reach the end of the row, « + Tous les accords » included). */
+.chord-bar, .chord-picker .pick-row { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
